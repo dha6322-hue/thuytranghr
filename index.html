@@ -140,20 +140,66 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 @media print{@page{size:A4 landscape;margin:10mm}body{background:#fff;font-size:12px}.wrap{max-width:none;padding:0}.btns,.tabs,.foot,dialog,.tools{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.row,.panel,.stat{break-inside:avoid}}
 
 /* Supabase sign-in gate */
-.auth-gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}
-.auth-card{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 18px 50px rgba(15,32,51,.10)}
-.auth-card h2{margin:0 0 6px;font-size:22px}.auth-card p{color:var(--mute);margin:0 0 18px}
-.auth-card label{display:block;color:var(--mute);font-size:12px;margin:12px 0}
-.auth-card input{display:block;width:100%;font:inherit;margin-top:5px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
-.auth-card button{width:100%;margin-top:12px}.auth-error{color:var(--red);font-size:12px;min-height:18px;margin-top:8px}
-#authbar{display:flex;align-items:center;gap:10px;margin-left:auto;color:var(--mute);font-size:12px}
+/* Supabase sign-in gate */
+.auth-gate{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  background:rgba(15,32,51,.65);
+}
+.auth-card{
+  width:min(420px,100%);
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:26px;
+  box-shadow:0 18px 50px rgba(15,32,51,.2);
+}
+.auth-card h2{margin:0 0 6px;font-size:22px}
+.auth-card p{color:var(--mute);margin:0 0 18px}
+.auth-card label{
+  display:block;
+  color:var(--mute);
+  font-size:12px;
+  margin:12px 0;
+}
+.auth-card input{
+  display:block;
+  width:100%;
+  font:inherit;
+  margin-top:5px;
+  padding:11px 12px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--soft);
+  color:var(--ink);
+}
+.auth-card button{width:100%;margin-top:12px}
+.auth-error{color:var(--red);font-size:12px;min-height:18px;margin-top:8px}
+.auth-close{
+  float:right;
+  width:auto!important;
+  margin:0!important;
+}
+#authbar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-left:auto;
+  color:var(--mute);
+  font-size:12px;
+}
 #authbar button{padding:6px 10px}
+[hidden]{display:none!important}
 [hidden]{display:none!important}
 
 </style>
 </head>
 <body>
-<div class="auth-gate" id="authGate">
+<div class="auth-gate" id="authGate" hidden>   <form class="auth-card" id="authForm">     <button class="auth-close" id="loginClose" type="button">Đóng</button>     <h2>TalentFlow</h2>     <p>Đăng nhập dành riêng cho quản trị viên.</p>      <label>Email công việc       <input id="authEmail" type="email" autocomplete="username" required>     </label>      <label>Mật khẩu       <input id="authPassword" type="password" autocomplete="current-password" required>     </label>      <button class="pri" type="submit" id="authSubmit">Đăng nhập</button>      <div class="auth-error" id="authError" role="alert"></div>     <p style="font-size:11px;margin:10px 0 0">       Chỉ tài khoản quản trị viên được cấp quyền mới có thể chỉnh sửa dữ liệu.     </p>   </form> </div>
   <form class="auth-card" id="authForm">
     <h2>TalentFlow</h2>
     <p>Đăng nhập để truy cập dữ liệu tuyển dụng chung.</p>
@@ -174,7 +220,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <button class="tab" data-t="timeline">Timeline</button>
     <button class="tab" data-t="quy-dinh">Quy định</button>
   </nav>
-  <div id="authbar"><span id="signedInAs"></span><button id="signOut" type="button">Đăng xuất</button></div>
+  <div id="authbar">   <span id="signedInAs">Chế độ xem</span>   <button id="loginBtn" type="button">Đăng nhập Admin</button>   <button id="signOut" type="button" hidden>Đăng xuất</button> </div>
   <div class="btns">
     <button id="io">Nhập / xuất</button>
     <button id="print">In / lưu PDF</button>
@@ -298,7 +344,7 @@ if(!Array.isArray(data))data=WEEK;
 var SB_URL='https://lqcgvipllggsgrgqualw.supabase.co';
 var SB_KEY='sb_publishable_m6PJ14UtV3sFzprnx0RVZw_dLD1JyDk';
 var sb=window.supabase.createClient(SB_URL,SB_KEY);
-var currentUser=null, remoteReady=false, savingRemote=false, remoteSnapshot=[];
+<div class="auth-gate" id="authGate" hidden>   <form class="auth-card" id="authForm">     <button class="auth-close" id="loginClose" type="button">Đóng</button>     <h2>TalentFlow</h2>     <p>Đăng nhập dành riêng cho quản trị viên.</p>      <label>Email công việc       <input id="authEmail" type="email" autocomplete="username" required>     </label>      <label>Mật khẩu       <input id="authPassword" type="password" autocomplete="current-password" required>     </label>      <button class="pri" type="submit" id="authSubmit">Đăng nhập</button>      <div class="auth-error" id="authError" role="alert"></div>     <p style="font-size:11px;margin:10px 0 0">       Chỉ tài khoản quản trị viên được cấp quyền mới có thể chỉnh sửa dữ liệu.     </p>   </form> </div>
 function toRow(c){return {
  id:String(c.id),name:c.name||'',position:c.pos||'',interview_date:c.pv||null,
  stage:Number(c.step)||4,deadline:c.dl||null,note:c.note||'',
@@ -314,9 +360,9 @@ function fromRow(r){return {
 }}
 async function remoteSaveAll(){
  try{
+  if(!isAdmin||!currentUser||currentUser.id!==ADMIN_UID||!remoteReady||savingRemote)return;
+
   localStorage.setItem(KEY,JSON.stringify(data));
-  if(!currentUser||!remoteReady||savingRemote)return;
-  savingRemote=true;
   // Sync only records changed in this browser session. This avoids overwriting
   // or deleting records newly created by another signed-in teammate.
   var before=new Map(remoteSnapshot.map(function(c){return [String(c.id),JSON.stringify(c)]}));
@@ -338,7 +384,7 @@ async function remoteSaveAll(){
 function save(){remoteSaveAll()}
 async function saveR(){
  try{localStorage.setItem(RKEY,JSON.stringify(R))}catch(e){}
- if(!currentUser||!remoteReady)return;
+ if(!isAdmin||!currentUser||currentUser.id!==ADMIN_UID||!remoteReady)return;
  var x=await sb.from('settings').upsert({setting_key:'recruitment_rules',setting_value:R,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
  if(x.error)console.error('Không lưu được cấu hình SLA:',x.error);
 }
@@ -437,7 +483,7 @@ function rProfiles(){
  $('hb').innerHTML=L.length?L.map(function(c){
   var sc=sched(c),cu=c.step<=8?sc[c.step-1]:null,u=safeUrl(c.cv);
   var cv=u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">Xem CV</a>':(c.cv?esc(c.cv):'<span class="cmt">Chưa có</span>');
-  var r='<tr><td><span class="tag">'+esc(c.id)+'</span></td><td><b>'+esc(c.name)+'</b><small>'+esc(c.pos)+'</small></td><td>'+v(c.phone)+'<small>'+esc(c.email)+'</small></td><td>'+v(c.src)+'<small>'+esc(c.owner)+'</small></td><td>'+fmt(c.cvDate)+'</td><td>'+cv+'</td><td>'+fmt(c.pv)+'</td><td>'+(c.step>8?stepName(c):c.step+'. '+STEPS[c.step-1])+'</td><td>'+(cu&&cu.plan?fmt(cu.plan)+'<small>'+cu.label+'</small>':'–')+'</td><td>'+chip(c)+'</td><td><button data-exp="'+esc(c.id)+'" aria-expanded="'+(EXP[c.id]?'true':'false')+'">'+(EXP[c.id]?'Ẩn lịch hạn':'Lịch hạn')+'</button><button data-edit="'+esc(c.id)+'">Sửa</button></td></tr>';
+  var r='<tr><td><span class="tag">'+esc(c.id)+'</span></td><td><b>'+esc(c.name)+'</b><small>'+esc(c.pos)+'</small></td><td>'+v(c.phone)+'<small>'+esc(c.email)+'</small></td><td>'+v(c.src)+'<small>'+esc(c.owner)+'</small></td><td>'+fmt(c.cvDate)+'</td><td>'+cv+'</td><td>'+fmt(c.pv)+'</td><td>'+(c.step>8?stepName(c):c.step+'. '+STEPS[c.step-1])+'</td><td>'+(cu&&cu.plan?fmt(cu.plan)+'<small>'+cu.label+'</small>':'–')+'</td><td>'+chip(c)+'</td><td><button data-exp="'+esc(c.id)+'" aria-expanded="'+(EXP[c.id]?'true':'false')+'">'+(EXP[c.id]?'Ẩn lịch hạn':'Lịch hạn')+'</button>'+(isAdmin?'<button data-edit="'+esc(c.id)+'">Sửa</button>':'')</td></tr>';
   if(EXP[c.id])r+='<tr class="ex"><td colspan="11">'+schedTable(c,sc)+'</td></tr>';
   return r}).join(''):'<tr><td colspan="11" class="empty">Không có ứng viên phù hợp.</td></tr>'}
 function render(){rOverview();rList();rProfiles();rTimeline()}
@@ -449,8 +495,8 @@ function show(){var h=location.hash.replace('#','');if(TABS.indexOf(h)<0)h='tong
 document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){location.hash=b.dataset.t}});
 window.addEventListener('hashchange',show);
 /* rules inputs */
-$('rb').addEventListener('change',function(e){var i=e.target.dataset.r;if(i==null)return;var v=Math.max(0,parseInt(e.target.value,10)||0);R.sla[i]=v;e.target.value=v;saveR()});
-$('soon').onchange=function(){R.soon=Math.max(0,parseInt(this.value,10)||0);this.value=R.soon;saveR();render()};
+$('rb').addEventListener('change',function(e){ if(!isAdmin)return; var i=e.target.dataset.r;if(i==null)return;var v=Math.max(0,parseInt(e.target.value,10)||0);R.sla[i]=v;e.target.value=v;saveR()});
+$('soon').onchange=function(){ if(!isAdmin)return; R.soon=Math.max(0,parseInt(this.value,10)||0);this.value=R.soon;saveR();render()};
 $('q').oninput=rList;$('fs').onchange=rList;$('hq').oninput=rProfiles;
 /* dialog */
 var dlg=$('dlg'),imp=$('imp'),cur=null,sel=$('f_step');
@@ -463,7 +509,7 @@ function formDates(){var d={};document.querySelectorAll('#dl input').forEach(fun
 sel.onchange=function(){var s=parseInt(sel.value,10);if(s>8){$('f_dl').value='';return}
  var sc=sched({step:s,cvDate:$('f_cvd').value,dates:formDates()});$('f_dl').value=sc[s-1].plan||shift(TODAY,R.sla[s-1])};
 function nextId(){var m=0;data.forEach(function(c){var n=parseInt(String(c.id).replace(/\D/g,''),10);if(n>m)m=n});return 'UV'+String(m+1).padStart(3,'0')}
-function openDlg(id){
+function openDlg(id){   if(!isAdmin)return;
  var c=id?data.find(function(x){return x.id===id}):null;cur=c;
  $('dt').textContent=c?'Cập nhật · '+c.id:'Thêm ứng viên đã duyệt phỏng vấn';
  var v=c||{id:nextId(),name:'',pos:'',pv:'',step:4,dl:shift(TODAY,R.sla[3]),note:'',dates:{}};
@@ -482,13 +528,14 @@ $('save').onclick=function(){
  save();render();dlg.close()};
 document.addEventListener('click',function(e){if(e.target.closest('input,button'))return;var t=e.target.closest('[data-id]');if(t)openDlg(t.dataset.id)});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-exp],[data-edit]');if(!b)return;if(b.dataset.edit)openDlg(b.dataset.edit);else{EXP[b.dataset.exp]=!EXP[b.dataset.exp];rProfiles()}});
-document.addEventListener('change',function(e){var id=e.target.dataset&&e.target.dataset.dl;if(!id)return;var c=data.find(function(x){return x.id===id});if(c){c.dl=e.target.value;save();render()}});
+document.addEventListener('change',function(e){ if(!isAdmin)return; var id=e.target.dataset&&e.target.dataset.dl;if(!id)return;var c=data.find(function(x){return x.id===id});if(c){c.dl=e.target.value;save();render()}});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.id)openDlg(e.target.dataset.id)});
 /* import / export */
 $('io').onclick=function(){$('io_txt').value=JSON.stringify(data,null,1);$('io_msg').textContent='';imp.showModal()};
 $('io_close').onclick=function(){imp.close()};
 $('io_copy').onclick=function(){var t=$('io_txt');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}$('io_msg').textContent='Đã sao chép.'};
 $('io_apply').onclick=function(){
+  if(!isAdmin)return;
  var v;try{v=JSON.parse($('io_txt').value.trim())}catch(e){$('io_msg').textContent='Dữ liệu không đúng định dạng. Hãy dán lại toàn bộ nội dung đã sao chép.';return}
  if(!Array.isArray(v)||!v.every(function(c){return c&&typeof c==='object'&&c.id&&c.name})){$('io_msg').textContent='Mỗi ứng viên cần có mã (id) và họ tên (name).';return}
  if(!confirm('Thay toàn bộ dữ liệu hiện tại bằng '+v.length+' ứng viên vừa dán?'))return;
@@ -521,36 +568,196 @@ async function loadSharedData(){
  remoteReady=true;
  rRules();render();show();
 }
-function showAuthError(msg){$('authError').textContent=msg||''}
-async function enterApp(user){
- currentUser=user;
- $('signedInAs').textContent=user.email||'Đã đăng nhập';
- $('authGate').hidden=true;$('appShell').hidden=false;
- try{await loadSharedData()}
- catch(e){
-  console.error(e);$('appShell').hidden=true;$('authGate').hidden=false;
-  showAuthError('Không tải được dữ liệu. Kiểm tra RLS/Policy trong Supabase: '+(e.message||e));
- }
+async function loadPublicData(){
+
+  remoteReady=false;
+
+  // Chỉ đọc dữ liệu từ public view, không đọc bảng gốc.
+  var q=await sb
+    .from('public_candidate_details')
+    .select('*')
+    .order('id');
+
+  if(q.error)throw q.error;
+
+  data=(q.data||[]).map(fromRow);
+
+  var sr=await sb
+    .from('public_recruitment_settings')
+    .select('setting_value')
+    .eq('setting_key','recruitment_rules')
+    .maybeSingle();
+
+  if(sr.error)throw sr.error;
+
+  if(sr.data&&sr.data.setting_value){
+    var rr=sr.data.setting_value;
+    if(rr.sla&&rr.sla.length===8){
+      R=rr;
+    }
+  }
+
+  remoteSnapshot=[];
+  remoteReady=false;
+
+  rRules();
+  render();
+  show();
 }
+
+function showAuthError(msg){
+  $('authError').textContent=msg||'';
+}
+
+function showLogin(){
+  $('authGate').hidden=false;
+  showAuthError('');
+}
+
+function hideLogin(){
+  $('authGate').hidden=true;
+  showAuthError('');
+}
+
+async function enterPublicApp(){
+
+  currentUser=null;
+  isAdmin=false;
+  remoteReady=false;
+  remoteSnapshot=[];
+
+  hideLogin();
+
+  $('appShell').hidden=false;
+
+  setAccessMode(false);
+
+  try{
+    await loadPublicData();
+  }catch(e){
+    console.error('Public loading error:',e);
+
+    $('appShell').hidden=false;
+
+    $('p-tong-quan').innerHTML=
+      '<div class="panel">Không tải được dữ liệu công khai. Vui lòng kiểm tra quyền truy cập các public view trong Supabase.</div>';
+
+    show();
+  }
+}
+
+async function enterApp(user){
+
+  // Chỉ đúng UID Admin mới được vào chế độ quản trị.
+  if(!user||user.id!==ADMIN_UID){
+
+    await sb.auth.signOut();
+
+    currentUser=null;
+    isAdmin=false;
+    remoteReady=false;
+
+    showAuthError('Tài khoản này không có quyền quản trị.');
+
+    await enterPublicApp();
+
+    showLogin();
+
+    return;
+  }
+
+  currentUser=user;
+  isAdmin=true;
+
+  hideLogin();
+
+  $('appShell').hidden=false;
+
+  setAccessMode(true);
+
+  try{
+    await loadSharedData();
+  }catch(e){
+
+    console.error(e);
+
+    remoteReady=false;
+    currentUser=null;
+    isAdmin=false;
+
+    await sb.auth.signOut();
+
+    await enterPublicApp();
+
+    showLogin();
+
+    showAuthError(
+      'Không tải được dữ liệu Admin: '+(e.message||e)
+    );
+  }
+}
+
+$('loginBtn').onclick=showLogin;
+
+$('loginClose').onclick=hideLogin;
+
 $('authForm').addEventListener('submit',async function(e){
- e.preventDefault();showAuthError('');
- $('authSubmit').disabled=true;$('authSubmit').textContent='Đang đăng nhập...';
- var res=await sb.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});
- $('authSubmit').disabled=false;$('authSubmit').textContent='Đăng nhập';
- if(res.error){showAuthError('Đăng nhập chưa thành công. Kiểm tra email và mật khẩu.');return}
- await enterApp(res.data.user);
+
+  e.preventDefault();
+
+  showAuthError('');
+
+  $('authSubmit').disabled=true;
+  $('authSubmit').textContent='Đang đăng nhập...';
+
+  var res=await sb.auth.signInWithPassword({
+    email:$('authEmail').value.trim(),
+    password:$('authPassword').value
+  });
+
+  $('authSubmit').disabled=false;
+  $('authSubmit').textContent='Đăng nhập';
+
+  if(res.error){
+    showAuthError('Đăng nhập chưa thành công. Kiểm tra email và mật khẩu.');
+    return;
+  }
+
+  await enterApp(res.data.user);
 });
+
 $('signOut').onclick=async function(){
- remoteReady=false;currentUser=null;
- await sb.auth.signOut();
- $('appShell').hidden=true;$('authGate').hidden=false;
- $('authPassword').value='';showAuthError('');
+
+  remoteReady=false;
+  currentUser=null;
+  isAdmin=false;
+  remoteSnapshot=[];
+
+  await sb.auth.signOut();
+
+  $('authPassword').value='';
+
+  await enterPublicApp();
 };
+
 (async function boot(){
- $('authGate').hidden=false;$('appShell').hidden=true;
- var s=await sb.auth.getSession();
- if(s.error){showAuthError('Không kiểm tra được phiên đăng nhập: '+s.error.message);return}
- if(s.data.session)await enterApp(s.data.session.user);
+
+  $('authGate').hidden=true;
+  $('appShell').hidden=false;
+
+  var s=await sb.auth.getSession();
+
+  if(s.error){
+    await enterPublicApp();
+    return;
+  }
+
+  if(s.data.session){
+    await enterApp(s.data.session.user);
+  }else{
+    await enterPublicApp();
+  }
+
 })();
 </script>
 </body>
