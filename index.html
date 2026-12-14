@@ -510,7 +510,23 @@ function rProfiles(){
  $('hb').innerHTML=L.length?L.map(function(c){
   var sc=sched(c),cu=c.step<=8?sc[c.step-1]:null,u=safeUrl(c.cv);
   var cv=u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">Xem CV</a>':(c.cv?esc(c.cv):'<span class="cmt">Chưa có</span>');
-  var r='<tr><td><span class="tag">'+esc(c.id)+'</span></td><td><b>'+esc(c.name)+'</b><small>'+esc(c.pos)+'</small></td><td>'+v(c.phone)+'<small>'+esc(c.email)+'</small></td><td>'+v(c.src)+'<small>'+esc(c.owner)+'</small></td><td>'+fmt(c.cvDate)+'</td><td>'+cv+'</td><td>'+fmt(c.pv)+'</td><td>'+(c.step>8?stepName(c):c.step+'.'+STEPS[c.step-1])+'</td><td>'+(cu&&cu.plan?fmt(cu.plan)+'<small>'+cu.label+'</small>':'–')+'</td><td>'+chip(c)+'</td><td><button data-exp="'+esc(c.id)+'" aria-expanded="'+(EXP[c.id]?'true':'false')+'">'+(EXP[c.id]?'Ẩn lịch hạn':'Lịch hạn')+'</button>'+(isAdmin?'<button data-edit="'+esc(c.id)+'">Sửa</button>':'')</td></tr>';
+  var r = `
+<tr>
+<td><span class="tag">${esc(c.id)}</span></td>
+<td><b>${esc(c.name)}</b><small>${esc(c.pos)}</small></td>
+<td>${v(c.phone)}<small>${esc(c.email)}</small></td>
+<td>${v(c.src)}<small>${esc(c.owner)}</small></td>
+<td>${fmt(c.cvDate)}</td>
+<td>${cv}</td>
+<td>${fmt(c.pv)}</td>
+<td>${c.step > 8 ? stepName(c) : c.step + '. ' + STEPS[c.step - 1]}</td>
+<td>${cu && cu.plan ? fmt(cu.plan) + '<small>' + cu.label + '</small>' : '–'}</td>
+<td>${chip(c)}</td>
+<td>
+<button data-exp="${esc(c.id)}" aria-expanded="${EXP[c.id] ? 'true' : 'false'}">${EXP[c.id] ? 'Ẩn lịch hạn' : 'Lịch hạn'}</button>
+${isAdmin ? '<button data-edit="' + esc(c.id) + '">Sửa</button>' : ''}
+</td>
+</tr>`;
   if(EXP[c.id])r+='<tr class="ex"><td colspan="11">'+schedTable(c,sc)+'</td></tr>';
   return r}).join(''):'<tr><td colspan="11" class="empty">Không có ứng viên phù hợp.</td></tr>'}
 function render(){rOverview();rList();rProfiles();rTimeline()}
