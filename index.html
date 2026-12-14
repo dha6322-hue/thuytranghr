@@ -477,7 +477,13 @@ function rTimeline(){
   var nodes=STEPS.map(function(x,i){var n=i+1,t=dr?(n<=3||(c.dates&&c.dates[n])?'done':'todo'):fin||n<c.step||n<=3?'done':n===c.step?'cur':'todo';
    var lab=t==='cur'?'▼':(n===8&&fin)?'✓':n;
    return '<div class="sn '+t+(t==='cur'&&l?' late':'')+'" title="'+n+'. '+esc(x)+'"><div class="sd">'+lab+'</div><div class="sdt">'+(c.dates&&c.dates[n]?sh(c.dates[n]):'')+'</div></div>'}).join('');
-  var dw='<div class="dw"><small>Hạn xử lý</small>'+(c.step<=8?'<input type="date" value="'+esc(c.dl)+'" data-dl="'+esc(c.id)+'" aria-label="Hạn xử lý của '+esc(c.name)+'">':'<span class="cmt">–</span>')+'</div>';
+  var dw='<div class="dw"><small>Hạn xử lý</small>'+
+  (c.step<=8
+    ?(isAdmin
+      ?'<input type="date" value="'+esc(c.dl)+'" data-dl="'+esc(c.id)+'" aria-label="Hạn xử lý của '+esc(c.name)+'">'
+      :'<span>'+fmt(c.dl)+'</span>')
+    :'<span class="cmt">–</span>')+
+  '</div>';
   return '<div class="cd '+(k==='run'?'':k)+'" tabindex="0" data-id="'+esc(c.id)+'"><div class="who"><span class="tag">'+esc(c.id)+'</span> <b>'+esc(c.name)+'</b><small>'+esc(c.pos)+(c.pv?' · PV '+fmt(c.pv):'')+'</small></div>'+dw+'<div class="tl">'+nodes+'</div><div class="st">'+chip(c)+'<br>'+stepName(c)+(c.note?'<small>'+esc(c.note)+'</small>':'')+'</div></div>'}).join('')}
 function rRules(){
  $('rb').innerHTML=STEPS.map(function(s,i){return '<tr><td><span class="tag">'+(i+1)+'</span></td><td><b>'+s+'</b>'+(i<3?'<small>Hoàn thành trước khi vào danh sách PV</small>':'')+'</td><td>'+DESC[i]+'</td><td><input type="number" min="0" max="60" data-r="'+i+'" value="'+R.sla[i]+'" aria-label="Số ngày bước '+(i+1)+'"></td></tr>'}).join('');
@@ -540,8 +546,9 @@ function openDlg(id){   if(!isAdmin)return;
 $('add').onclick=function(){openDlg(null)};
 $('print').onclick=function(){window.print()};
 $('cancel').onclick=function(){dlg.close()};
-$('del').onclick=function(){if(cur&&confirm('Xóa ứng viên '+cur.id+'?')){data=data.filter(function(x){return x!==cur});save();render();dlg.close()}};
+$('del').onclick=function(){  if(!isAdmin)return;  if(cur&&confirm('Xóa ứng viên '+cur.id+'?')){   data=data.filter(function(x){return x!==cur});   save();   render();   dlg.close();  } };if(cur&&confirm('Xóa ứng viên '+cur.id+'?')){data=data.filter(function(x){return x!==cur});save();render();dlg.close()}};
 $('save').onclick=function(){
+   if(!isAdmin)return;
  if(!$('f_name').value.trim()){$('f_name').focus();return}
  var dates={};document.querySelectorAll('#dl input').forEach(function(i){if(i.value)dates[i.dataset.s]=i.value});
  var o={id:$('f_id').value.trim()||nextId(),name:$('f_name').value.trim(),pos:$('f_pos').value.trim(),pv:$('f_pv').value,step:parseInt(sel.value,10),dl:$('f_dl').value,note:$('f_note').value.trim(),dates:dates,phone:$('f_phone').value.trim(),email:$('f_email').value.trim(),src:$('f_src').value.trim(),owner:$('f_owner').value.trim(),cvDate:$('f_cvd').value,cv:$('f_cv').value.trim()};
