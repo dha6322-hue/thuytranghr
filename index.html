@@ -200,16 +200,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 </head>
 <body>
 <div class="auth-gate" id="authGate" hidden>   <form class="auth-card" id="authForm">     <button class="auth-close" id="loginClose" type="button">Đóng</button>     <h2>TalentFlow</h2>     <p>Đăng nhập dành riêng cho quản trị viên.</p>      <label>Email công việc       <input id="authEmail" type="email" autocomplete="username" required>     </label>      <label>Mật khẩu       <input id="authPassword" type="password" autocomplete="current-password" required>     </label>      <button class="pri" type="submit" id="authSubmit">Đăng nhập</button>      <div class="auth-error" id="authError" role="alert"></div>     <p style="font-size:11px;margin:10px 0 0">       Chỉ tài khoản quản trị viên được cấp quyền mới có thể chỉnh sửa dữ liệu.     </p>   </form> </div>
-  <form class="auth-card" id="authForm">
-    <h2>TalentFlow</h2>
-    <p>Đăng nhập để truy cập dữ liệu tuyển dụng chung.</p>
-    <label>Email công việc<input id="authEmail" type="email" autocomplete="username" required></label>
-    <label>Mật khẩu<input id="authPassword" type="password" autocomplete="current-password" required></label>
-    <button class="pri" type="submit" id="authSubmit">Đăng nhập</button>
-    <div class="auth-error" id="authError" role="alert"></div>
-    <p style="font-size:11px;margin:10px 0 0">Tài khoản được quản trị viên tạo trước trong Supabase. Không có chức năng tự đăng ký công khai.</p>
-  </form>
-</div>
+  
 <div class="wrap" id="appShell" hidden>
 <header class="top">
   <h1>Theo dõi tuyển dụng</h1>
@@ -344,7 +335,37 @@ if(!Array.isArray(data))data=WEEK;
 var SB_URL='https://lqcgvipllggsgrgqualw.supabase.co';
 var SB_KEY='sb_publishable_m6PJ14UtV3sFzprnx0RVZw_dLD1JyDk';
 var sb=window.supabase.createClient(SB_URL,SB_KEY);
-<div class="auth-gate" id="authGate" hidden>   <form class="auth-card" id="authForm">     <button class="auth-close" id="loginClose" type="button">Đóng</button>     <h2>TalentFlow</h2>     <p>Đăng nhập dành riêng cho quản trị viên.</p>      <label>Email công việc       <input id="authEmail" type="email" autocomplete="username" required>     </label>      <label>Mật khẩu       <input id="authPassword" type="password" autocomplete="current-password" required>     </label>      <button class="pri" type="submit" id="authSubmit">Đăng nhập</button>      <div class="auth-error" id="authError" role="alert"></div>     <p style="font-size:11px;margin:10px 0 0">       Chỉ tài khoản quản trị viên được cấp quyền mới có thể chỉnh sửa dữ liệu.     </p>   </form> </div>
+var ADMIN_UID='fbbe63f0-b1f7-4bac-8749-8f011ec85a3e';
+
+var currentUser=null;
+var isAdmin=false;
+var remoteReady=false;
+var savingRemote=false;
+var remoteSnapshot=[];
+
+function setAccessMode(admin){
+  isAdmin=!!admin;
+
+  $('add').hidden=!isAdmin;
+  $('io').hidden=!isAdmin;
+  $('signOut').hidden=!isAdmin;
+  $('loginBtn').hidden=isAdmin;
+
+  $('signedInAs').textContent=isAdmin
+    ?'Quản trị viên'
+    :'Chế độ chỉ xem';
+
+  $('rb').querySelectorAll('input').forEach(function(x){
+    x.disabled=!isAdmin;
+  });
+
+  $('soon').disabled=!isAdmin;
+
+  if(!isAdmin){
+    dlg.close();
+    imp.close();
+  }
+}
 function toRow(c){return {
  id:String(c.id),name:c.name||'',position:c.pos||'',interview_date:c.pv||null,
  stage:Number(c.step)||4,deadline:c.dl||null,note:c.note||'',
