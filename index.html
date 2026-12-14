@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Theo dõi tuyển dụng</title>
+<title>TalentFlow | Theo dõi tuyển dụng</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--ink:#0f2033;--mute:#5b6b7e;--line:#dbe3ec;--soft:#f5f8fb;--pri:#2563eb;--pri-soft:#e1ebfd;--on:#fff;--red:#c8372d;--red-soft:#fbe5e2;--amber:#a86500;--amber-soft:#fdeccb;--ok:#1d7a4b;--ok-soft:#dcf1e5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -138,10 +138,33 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 @media (max-width:860px){.cd{grid-template-columns:1fr 1fr;grid-template-areas:"who dt" "tl tl" "st st"}.cd .who{grid-area:who}.cd .dw{grid-area:dt}.cd .tl{grid-area:tl}.cd .st{grid-area:st}}
 @media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}.kpi{grid-template-columns:repeat(2,1fr)}}
 @media print{@page{size:A4 landscape;margin:10mm}body{background:#fff;font-size:12px}.wrap{max-width:none;padding:0}.btns,.tabs,.foot,dialog,.tools{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.row,.panel,.stat{break-inside:avoid}}
+
+/* Supabase sign-in gate */
+.auth-gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}
+.auth-card{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 18px 50px rgba(15,32,51,.10)}
+.auth-card h2{margin:0 0 6px;font-size:22px}.auth-card p{color:var(--mute);margin:0 0 18px}
+.auth-card label{display:block;color:var(--mute);font-size:12px;margin:12px 0}
+.auth-card input{display:block;width:100%;font:inherit;margin-top:5px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
+.auth-card button{width:100%;margin-top:12px}.auth-error{color:var(--red);font-size:12px;min-height:18px;margin-top:8px}
+#authbar{display:flex;align-items:center;gap:10px;margin-left:auto;color:var(--mute);font-size:12px}
+#authbar button{padding:6px 10px}
+[hidden]{display:none!important}
+
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="auth-gate" id="authGate">
+  <form class="auth-card" id="authForm">
+    <h2>TalentFlow</h2>
+    <p>Đăng nhập để truy cập dữ liệu tuyển dụng chung.</p>
+    <label>Email công việc<input id="authEmail" type="email" autocomplete="username" required></label>
+    <label>Mật khẩu<input id="authPassword" type="password" autocomplete="current-password" required></label>
+    <button class="pri" type="submit" id="authSubmit">Đăng nhập</button>
+    <div class="auth-error" id="authError" role="alert"></div>
+    <p style="font-size:11px;margin:10px 0 0">Tài khoản được quản trị viên tạo trước trong Supabase. Không có chức năng tự đăng ký công khai.</p>
+  </form>
+</div>
+<div class="wrap" id="appShell" hidden>
 <header class="top">
   <h1>Theo dõi tuyển dụng</h1>
   <nav class="tabs" aria-label="Chuyển trang">
@@ -151,6 +174,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <button class="tab" data-t="timeline">Timeline</button>
     <button class="tab" data-t="quy-dinh">Quy định</button>
   </nav>
+  <div id="authbar"><span id="signedInAs"></span><button id="signOut" type="button">Đăng xuất</button></div>
   <div class="btns">
     <button id="io">Nhập / xuất</button>
     <button id="print">In / lưu PDF</button>
@@ -251,6 +275,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="acts"><button class="del" id="del">Xóa</button><span><button id="cancel">Đóng</button> <button class="pri" id="save">Lưu thay đổi</button></span></div>
 </div></dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var STEPS=['Tiếp nhận CV','Sàng lọc hồ sơ','QL duyệt CV','Liên hệ & hẹn PV','Phỏng vấn','Đánh giá & đề xuất','Offer','Ứng viên nhận việc'];
 var DESC=['Nhận hồ sơ từ các kênh tuyển dụng','HR đối chiếu hồ sơ với yêu cầu vị trí','Quản lý bộ phận duyệt CV cho vào phỏng vấn','Gọi điện, chốt lịch với ứng viên','Phỏng vấn trực tiếp hoặc online','Tổng hợp đánh giá và ra quyết định','Gửi thư mời nhận việc, thương lượng','Ứng viên xác nhận và đi làm'];
@@ -270,8 +295,53 @@ var WEEK=[{"id": "UV0024","name": "Nguyễn Thành Tứ","pos": "Tổ trưởng"
 var data;
 try{var raw=localStorage.getItem(KEY);data=raw?JSON.parse(raw):null}catch(e){data=null}
 if(!Array.isArray(data))data=WEEK;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
-function saveR(){try{localStorage.setItem(RKEY,JSON.stringify(R))}catch(e){}}
+var SB_URL='https://lqcgvipllggsgrgqualw.supabase.co';
+var SB_KEY='sb_publishable_m6PJ14UtV3sFzprnx0RVZw_dLD1JyDk';
+var sb=window.supabase.createClient(SB_URL,SB_KEY);
+var currentUser=null, remoteReady=false, savingRemote=false, remoteSnapshot=[];
+function toRow(c){return {
+ id:String(c.id),name:c.name||'',position:c.pos||'',interview_date:c.pv||null,
+ stage:Number(c.step)||4,deadline:c.dl||null,note:c.note||'',
+ stage_dates:c.dates||{},phone:c.phone||'',email:c.email||'',
+ source:c.src||'',owner:c.owner||'',cv_date:c.cvDate||null,cv_url:c.cv||''
+}}
+function fromRow(r){return {
+ id:String(r.id),name:r.name||'',pos:r.position||'',pv:r.interview_date||'',
+ step:Number(r.stage)||4,dl:r.deadline||'',note:r.note||'',
+ dates:r.stage_dates&&typeof r.stage_dates==='object'?r.stage_dates:{},
+ phone:r.phone||'',email:r.email||'',src:r.source||'',owner:r.owner||'',
+ cvDate:r.cv_date||'',cv:r.cv_url||''
+}}
+async function remoteSaveAll(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+  if(!currentUser||!remoteReady||savingRemote)return;
+  savingRemote=true;
+  // Sync only records changed in this browser session. This avoids overwriting
+  // or deleting records newly created by another signed-in teammate.
+  var before=new Map(remoteSnapshot.map(function(c){return [String(c.id),JSON.stringify(c)]}));
+  var now=new Map(data.map(function(c){return [String(c.id),c]}));
+  var changed=data.filter(function(c){return before.get(String(c.id))!==JSON.stringify(c)});
+  var removed=remoteSnapshot.map(function(c){return String(c.id)}).filter(function(id){return !now.has(id)});
+  if(changed.length){
+   var up=await sb.from('candidates').upsert(changed.map(toRow),{onConflict:'id'});
+   if(up.error)throw up.error;
+  }
+  if(removed.length){
+   var del=await sb.from('candidates').delete().in('id',removed);
+   if(del.error)throw del.error;
+  }
+  remoteSnapshot=data.map(function(c){return JSON.parse(JSON.stringify(c))});
+ }catch(e){console.error('Supabase sync error:',e);alert('Chưa đồng bộ được dữ liệu lên máy chủ: '+(e.message||e));}
+ finally{savingRemote=false}
+}
+function save(){remoteSaveAll()}
+async function saveR(){
+ try{localStorage.setItem(RKEY,JSON.stringify(R))}catch(e){}
+ if(!currentUser||!remoteReady)return;
+ var x=await sb.from('settings').upsert({setting_key:'recruitment_rules',setting_value:R,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
+ if(x.error)console.error('Không lưu được cấu hình SLA:',x.error);
+}
 function late(c){return c.step<=8&&c.dl&&c.dl<TODAY}
 function soon(c){return c.step<=8&&c.dl&&!late(c)&&days(c.dl,TODAY)<=R.soon}
 function lateDays(c){return days(TODAY,c.dl)}
@@ -424,7 +494,64 @@ $('io_apply').onclick=function(){
  if(!confirm('Thay toàn bộ dữ liệu hiện tại bằng '+v.length+' ứng viên vừa dán?'))return;
  data=v.map(function(c){return{id:String(c.id),name:String(c.name),pos:c.pos||'',pv:c.pv||'',step:parseInt(c.step,10)||4,dl:c.dl||'',note:c.note||'',dates:c.dates&&typeof c.dates==='object'?c.dates:{},phone:c.phone||'',email:c.email||'',src:c.src||'',owner:c.owner||'',cvDate:c.cvDate||'',cv:c.cv||''}});
  save();render();imp.close()};
-rRules();render();show();
+async function loadSharedData(){
+ var q=await sb.from('candidates').select('*').order('id');
+ if(q.error)throw q.error;
+ if(q.data&&q.data.length){
+  data=q.data.map(fromRow);
+  localStorage.setItem(KEY,JSON.stringify(data));
+  remoteSnapshot=data.map(function(c){return JSON.parse(JSON.stringify(c))});
+ }else{
+  // Migrate this browser's existing local data only when the shared table is empty.
+  var legacy=[];try{legacy=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!Array.isArray(legacy)||!legacy.length)legacy=WEEK;
+  data=legacy;
+  var ins=await sb.from('candidates').upsert(data.map(toRow),{onConflict:'id'});
+  if(ins.error)throw ins.error;
+  remoteSnapshot=data.map(function(c){return JSON.parse(JSON.stringify(c))});
+ }
+ var sr=await sb.from('settings').select('setting_value').eq('setting_key','recruitment_rules').maybeSingle();
+ if(sr.error)throw sr.error;
+ if(sr.data&&sr.data.setting_value){
+  var rr=sr.data.setting_value;
+  if(rr.sla&&rr.sla.length===8)R=rr;
+ }else{
+  await saveR();
+ }
+ remoteReady=true;
+ rRules();render();show();
+}
+function showAuthError(msg){$('authError').textContent=msg||''}
+async function enterApp(user){
+ currentUser=user;
+ $('signedInAs').textContent=user.email||'Đã đăng nhập';
+ $('authGate').hidden=true;$('appShell').hidden=false;
+ try{await loadSharedData()}
+ catch(e){
+  console.error(e);$('appShell').hidden=true;$('authGate').hidden=false;
+  showAuthError('Không tải được dữ liệu. Kiểm tra RLS/Policy trong Supabase: '+(e.message||e));
+ }
+}
+$('authForm').addEventListener('submit',async function(e){
+ e.preventDefault();showAuthError('');
+ $('authSubmit').disabled=true;$('authSubmit').textContent='Đang đăng nhập...';
+ var res=await sb.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});
+ $('authSubmit').disabled=false;$('authSubmit').textContent='Đăng nhập';
+ if(res.error){showAuthError('Đăng nhập chưa thành công. Kiểm tra email và mật khẩu.');return}
+ await enterApp(res.data.user);
+});
+$('signOut').onclick=async function(){
+ remoteReady=false;currentUser=null;
+ await sb.auth.signOut();
+ $('appShell').hidden=true;$('authGate').hidden=false;
+ $('authPassword').value='';showAuthError('');
+};
+(async function boot(){
+ $('authGate').hidden=false;$('appShell').hidden=true;
+ var s=await sb.auth.getSession();
+ if(s.error){showAuthError('Không kiểm tra được phiên đăng nhập: '+s.error.message);return}
+ if(s.data.session)await enterApp(s.data.session.user);
+})();
 </script>
 </body>
 </html>
