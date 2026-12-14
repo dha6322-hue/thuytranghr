@@ -546,7 +546,16 @@ function openDlg(id){   if(!isAdmin)return;
 $('add').onclick=function(){openDlg(null)};
 $('print').onclick=function(){window.print()};
 $('cancel').onclick=function(){dlg.close()};
-$('del').onclick=function(){  if(!isAdmin)return;  if(cur&&confirm('Xóa ứng viên '+cur.id+'?')){   data=data.filter(function(x){return x!==cur});   save();   render();   dlg.close();  } };if(cur&&confirm('Xóa ứng viên '+cur.id+'?')){data=data.filter(function(x){return x!==cur});save();render();dlg.close()}};
+$('del').onclick=function(){
+  if(!isAdmin)return;
+
+  if(cur&&confirm('Xóa ứng viên '+cur.id+'?')){
+    data=data.filter(function(x){return x!==cur});
+    save();
+    render();
+    dlg.close();
+  }
+};
 $('save').onclick=function(){
    if(!isAdmin)return;
  if(!$('f_name').value.trim()){$('f_name').focus();return}
